@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Parqueadero de ciclas</title>
+<meta name="theme-color" content="#ffd84a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Manrope;font-weight:400;src:url(fonts/manrope-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Manrope;font-weight:700;src:url(fonts/manrope-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Manrope;font-weight:800;src:url(fonts/manrope-800.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--bg:#fff;--ink:#101418;--mut:#5b6672;--line:#e3e7eb;--card:#f3f5f7;--y:#ffd84a;--yi:#101418;--sl:#334155;--in:#1a8a4a;--out:#8a96a3;--bad:#c62828}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+input,select{font-size:16px;min-height:46px;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+input[aria-invalid=true]{border-color:var(--bad)}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{padding:16px 0 12px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(24px,6vw,34px)}
+#hoy{color:var(--mut);font-size:14px}#hoy::first-letter{text-transform:uppercase}
+.kpis{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin-top:14px}
+.kpi{background:var(--card);border-radius:16px;padding:12px 14px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.big{background:var(--y);color:var(--yi)}.kpi.big span{color:#3a3a2a}
+
+main{margin-top:10px}main section{display:none}main section.on{display:block}
+.pri{background:var(--ink);color:#fff}
+.yel{background:var(--y);color:var(--yi)}
+.ghost{background:var(--card)}
+.danger{background:none;color:var(--bad);border:1.5px solid var(--bad)}
+.list{display:grid;gap:10px}
+.bike{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:10px}
+.bike.tap{cursor:pointer}
+.ph{width:60px;height:60px;border-radius:12px;object-fit:cover;background:var(--line);display:grid;place-items:center;color:var(--mut);font-size:12px;overflow:hidden;text-align:center}
+.bike h3{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.st{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;margin-top:2px}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--out);flex:none}
+.st.in{color:var(--in)}.st.in::before{background:var(--in)}
+.st.out{color:var(--out)}
+.st.late{color:var(--bad)}.st.late::before{background:var(--bad)}
+.act{display:flex;flex-direction:column;gap:6px}
+.act button{padding:0 12px;font-size:14px}
+.empty{padding:24px 16px;text-align:center;color:var(--mut);background:var(--card);border-radius:16px}
+.hint{font-size:13px;color:var(--mut);margin:0 0 10px}
+h2{font-size:22px;margin:4px 0 10px}
+.bar{display:flex;gap:10px;margin:6px 0 14px}.bar>*{flex:1}
+
+.pt{background:var(--card);border-radius:20px;padding:16px;margin-bottom:18px}
+.pt label{font-weight:700;font-size:15px}
+#ced{font-size:28px;font-weight:800;letter-spacing:.04em;min-height:64px;margin:6px 0 12px;text-align:center;background:var(--bg)}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go button{min-height:60px;font-size:18px}
+#who{margin-top:12px}
+#who .bike{background:var(--bg)}
+.msg{padding:12px 14px;border-radius:14px;font-weight:700;font-size:15px;background:var(--bg);display:grid;gap:10px}
+.msg.bad{border-left:5px solid var(--bad)}
+.msg.ok{border-left:5px solid var(--in)}
+.msg button{justify-self:start}
+.sug{display:flex;gap:8px;flex-wrap:wrap}
+.sug button{background:var(--bg);font-size:14px;min-height:40px;font-weight:600}
+.mov{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tag{font-size:12px;font-weight:800;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.tag.e{background:var(--y);color:var(--yi)}.tag.s{background:var(--ink);color:#fff}
+.mov .t{color:var(--mut);font-size:13px}
+
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.chips button{background:var(--card);min-height:42px;font-size:14px;padding:0 4px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.per{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:12px}
+.per button{background:var(--card);padding:0;font-size:22px}
+.per div{text-align:center}
+.per b{display:block;font-size:17px}
+.per b::first-letter{text-transform:uppercase}
+.per input{min-height:38px;padding:4px 8px;font-size:14px;max-width:180px;margin:4px auto 0;display:block}
+.rk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+@media(min-width:560px){.rk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rk .kpi:first-child{background:var(--y);color:var(--yi)}.rk .kpi:first-child span{color:#3a3a2a}
+h3.sec{font-size:17px;margin:18px 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px;margin-bottom:6px}
+.row .tr{background:var(--card);border-radius:6px;height:14px;overflow:hidden}
+.row .tr i{display:block;height:100%;background:var(--sl);border-radius:6px}
+.row .n{text-align:end;font-weight:700}
+.row .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cols{display:grid;gap:3px;align-items:end;height:120px;border-bottom:1.5px solid var(--line)}
+.cols i{display:block;background:var(--sl);border-radius:3px 3px 0 0;min-height:2px}
+.cols i.mx{background:var(--y)}
+.cl{display:grid;font-size:11px;color:var(--mut);margin-top:4px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700}
+.exp{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.exp button{flex:1}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.box{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px}
+.box p{margin:0 0 12px;font-size:14px;color:var(--mut)}
+.box h3{font-size:17px;margin-bottom:6px}
+
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 4px}
+nav button{background:none;min-height:56px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px}
+nav button svg{width:22px;height:22px}
+nav button[aria-current=page]{color:var(--ink);background:var(--card)}
+.modal{position:fixed;inset:0;background:rgba(10,14,18,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:20px}}
+.sheet form{display:grid;gap:12px;margin-top:12px}
+.sheet label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.pick{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.pick .ph{width:96px;height:96px}
+.chk{display:flex!important;align-items:center;gap:10px;font-weight:600}
+.chk input{width:22px;min-height:22px;height:22px}
+.err{color:var(--bad);font-size:14px;font-weight:700;min-height:1em;margin:0}
+.btns{display:flex;gap:10px;flex-wrap:wrap}.btns button{flex:1}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:12px}
+legend{font-weight:800;font-size:15px;margin-bottom:8px}
+.det{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start;margin:12px 0}
+.det .ph{width:110px;height:110px;font-size:13px}
+.det dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px}
+.det dt{color:var(--mut)}.det dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+#cfTxt{margin:10px 0 16px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="top"><h1>Parqueadero de ciclas</h1><span id="hoy"></span></div>
+  <div class="kpis">
+    <div class="kpi big"><b id="kDentro">0</b><span>Ciclas dentro ahora</span></div>
+    <div class="kpi"><b id="kEnt">0</b><span>Entradas hoy</span></div>
+    <div class="kpi"><b id="kSal">0</b><span>Salidas hoy</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="porteria" class="on">
+    <div class="pt">
+      <label for="ced">Cédula</label>
+      <input id="ced" inputmode="numeric" autocomplete="off" placeholder="Escribe la cédula" aria-describedby="who">
+      <div class="go">
+        <button class="yel" id="bEnt">Entrada</button>
+        <button class="pri" id="bSal">Salida</button>
+      </div>
+      <div id="who" aria-live="polite"></div>
+    </div>
+    <h2>Movimientos de hoy</h2>
+    <div id="movs"></div>
+  </section>
+
+  <section id="dentro">
+    <h2>Ciclas dentro</h2>
+    <p class="hint">Ordenadas por hora de entrada. En rojo las que llevan más de 12 horas.</p>
+    <div id="dentroList" class="list"></div>
+  </section>
+
+  <section id="usuarios">
+    <h2>Usuarios</h2>
+    <div class="bar"><button class="yel" id="btnNuevo">+ Crear usuario</button></div>
+    <div class="bar"><input id="q2" type="search" placeholder="Buscar por nombre, cédula, empresa o serial" aria-label="Buscar usuario"></div>
+    <p class="hint" id="nUsers"></p>
+    <div id="userList" class="list"></div>
+  </section>
+
+  <section id="reportes">
+    <h2>Reportes</h2>
+    <div class="chips" id="tipos">
+      <button data-r="dia" aria-pressed="true">Diario</button>
+      <button data-r="sem" aria-pressed="false">Semanal</button>
+      <button data-r="qui" aria-pressed="false">Quincenal</button>
+      <button data-r="mes" aria-pressed="false">Mensual</button>
+    </div>
+    <div class="per">
+      <button id="pPrev" aria-label="Periodo anterior">‹</button>
+      <div><b id="pLbl"></b><input type="date" id="pRef" aria-label="Fecha del periodo"></div>
+      <button id="pNext" aria-label="Periodo siguiente">›</button>
+    </div>
+    <div class="rk">
+      <div class="kpi"><b id="rEnt">0</b><span>Entradas</span></div>
+      <div class="kpi"><b id="rDist">0</b><span>Usuarios distintos</span></div>
+      <div class="kpi"><b id="rProm">–</b><span>Permanencia promedio</span></div>
+      <div class="kpi"><b id="rAun">0</b><span>Sin salida aún</span></div>
+    </div>
+    <h3 class="sec" id="cTit">Entradas por hora</h3>
+    <div class="cols" id="rCols"></div>
+    <div class="cl" id="rColsL"></div>
+    <h3 class="sec">Entradas por empresa</h3>
+    <div id="rEmp"></div>
+    <div class="exp">
+      <button class="pri" id="btnCsv">Exportar reporte (Excel)</button>
+    </div>
+    <h3 class="sec">Detalle de movimientos</h3>
+    <table class="stack"><thead><tr><th>Nombre</th><th>Cédula</th><th>Empresa</th><th>Serial</th><th>Entrada</th><th>Salida</th><th>Tiempo</th></tr></thead><tbody id="rTabla"></tbody></table>
+  </section>
+
+  <section id="datos">
+    <h2>Datos y copia de seguridad</h2>
+    <div class="box">
+      <h3>Dónde se guardan los datos</h3>
+      <p>Todo se guarda solo en este celular, sin internet y sin cuentas. Si se borra la app o los datos del teléfono, se pierden. Por eso conviene sacar una copia de seguridad cada semana y guardarla en el correo o en Drive.</p>
+      <p id="dStats"></p>
+    </div>
+    <div class="box">
+      <h3>Sacar copia de seguridad</h3>
+      <p>Genera un archivo con todos los usuarios, fotos y movimientos.</p>
+      <button class="yel" id="btnBackup" style="width:100%">Descargar copia de seguridad</button>
+    </div>
+    <div class="box">
+      <h3>Restaurar copia</h3>
+      <p>Carga un archivo de copia de seguridad, por ejemplo al pasar la app a otro celular. Reemplaza todos los datos actuales.</p>
+      <label class="ghost" style="display:block"><input type="file" id="fRestore" accept=".json,application/json"></label>
+    </div>
+    <div class="box">
+      <h3>Exportar lista de usuarios</h3>
+      <p>Lista de todos los usuarios registrados, para abrir en Excel.</p>
+      <button class="ghost" id="btnUsersCsv" style="width:100%">Exportar usuarios (Excel)</button>
+    </div>
+  </section>
+</main>
+
+<nav aria-label="Secciones"><div class="wrap">
+  <button data-t="porteria" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h7"/></svg>Portería</button>
+  <button data-t="dentro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l2 8"/></svg>Dentro</button>
+  <button data-t="usuarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11h6M20 8v6"/></svg>Usuarios</button>
+  <button data-t="reportes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Reportes</button>
+  <button data-t="datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Datos</button>
+</div></nav>
+
+<div class="modal" id="mForm" role="dialog" aria-modal="true" aria-labelledby="mTit"><div class="sheet">
+  <h2 id="mTit">Crear usuario</h2>
+  <form id="frm" novalidate>
+    <fieldset><legend>Datos del usuario</legend>
+      <label>Nombre completo<input id="fNombre" autocomplete="off" autocapitalize="words"></label>
+      <label>Cédula<input id="fCedula" inputmode="numeric" autocomplete="off"></label>
+      <label>Empresa<input id="fEmpresa" list="empresas" autocomplete="off" autocapitalize="words"></label>
+      <datalist id="empresas"></datalist>
+    </fieldset>
+    <fieldset><legend>Cicla</legend>
+      <div class="pick">
+        <div class="ph" id="fPrev">Sin foto</div>
+        <label>Foto de la cicla<input type="file" id="fFoto" accept="image/*" capture="environment"></label>
+      </div>
+      <label>Serial de la cicla<input id="fSerial" autocomplete="off" autocapitalize="characters"></label>
+    </fieldset>
+    <label class="chk" id="chkWrap"><input type="checkbox" id="fEntrar">Registrar la entrada ahora</label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="btns"><button type="button" class="ghost" id="fCancel">Cancelar</button><button type="submit" class="yel" id="fSave">Guardar</button></div>
+    <div class="btns" id="delWrap"><button type="button" class="danger" id="fDel">Eliminar usuario</button></div>
+  </form>
+</div></div>
+
+<div class="modal" id="mDet" role="dialog" aria-modal="true" aria-labelledby="dTit"><div class="sheet">
+  <h2 id="dTit"></h2>
+  <div class="det"><div class="ph" id="dPh"></div><dl id="dDl"></dl></div>
+  <div class="btns" style="margin-bottom:12px"><button class="yel" id="dEdit">Editar datos o cambiar cicla</button></div>
+  <h3 class="sec">Últimos movimientos</h3>
+  <div id="dHist"></div>
+  <div class="btns" style="margin-top:14px"><button class="ghost" id="dClose">Cerrar</button></div>
+</div></div>
+
+<div class="modal" id="mConf" role="alertdialog" aria-modal="true" aria-labelledby="cfTit"><div class="sheet">
+  <h2 id="cfTit"></h2>
+  <p id="cfTxt"></p>
+  <div class="btns"><button class="ghost" id="cfNo">Cancelar</button><button class="danger" id="cfSi">Confirmar</button></div>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const D=86400000, LATE=12*3600000;
+const S={users:new Map(),visitas:new Map(),q2:'',tipo:'dia',ref:null,edit:null,foto:null,det:null,busy:false,last:null};
+
+/* ---------- utilidades ---------- */
+const el=(t,p={},kids=[])=>{const e=document.createElement(t);for(const k in p){if(k==='class')e.className=p[k];else if(k==='text')e.textContent=p[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),p[k]);else e.setAttribute(k,p[k])}for(const c of [].concat(kids))if(c!=null)e.append(c);return e};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const norm=s=>(s||'').toString().normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const cc=s=>(s||'').toString().replace(/\D/g,'');
+const ser=s=>(s||'').toString().toUpperCase().replace(/[^A-Z0-9]/g,'');
+const titulo=s=>s.trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
+const hora=t=>new Date(t).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+const fecha=t=>new Date(t).toLocaleDateString('es-CO',{day:'numeric',month:'short'});
+const fh=t=>t?fecha(t)+' '+hora(t):'';
+const dur=ms=>{if(ms==null||ms<0)return '';const m=Math.round(ms/60000);if(m<60)return m+' min';const h=Math.floor(m/60);if(h<24)return h+' h '+(m%60)+' min';return Math.floor(h/24)+' d '+(h%24)+' h'};
+const dia0=t=>{const x=new Date(t);x.setHours(0,0,0,0);return x.getTime()};
+const addDays=(t,n)=>{const x=new Date(t);x.setDate(x.getDate()+n);return x.getTime()};
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getTime()};
+const byCed=c=>{c=cc(c);if(!c)return null;for(const u of S.users.values())if(cc(u.cedula)===c)return u;return null};
+const bySerial=s=>{s=ser(s);if(!s)return null;for(const u of S.users.values())if(ser(u.serial)===s)return u;return null};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+function confirmar(tit,txt,ok='Confirmar'){return new Promise(res=>{$('#cfTit').textContent=tit;$('#cfTxt').textContent=txt;$('#cfSi').textContent=ok;const m=$('#mConf');m.classList.add('on');const fin=v=>{m.classList.remove('on');$('#cfSi').onclick=$('#cfNo').onclick=null;res(v)};$('#cfSi').onclick=()=>fin(true);$('#cfNo').onclick=()=>fin(false)})}
+
+/* ---------- almacenamiento local (IndexedDB) ---------- */
+const DB={
+  db:null,
+  open(){return new Promise((ok,ko)=>{const r=indexedDB.open('parqueadero-ciclas',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('users'))d.createObjectStore('users',{keyPath:'id'});if(!d.objectStoreNames.contains('visitas'))d.createObjectStore('visitas',{keyPath:'id'})};r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>ko(r.error)})},
+  all(st){return new Promise((ok,ko)=>{const r=this.db.transaction(st).objectStore(st).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})},
+  tx(ops){return new Promise((ok,ko)=>{const t=this.db.transaction(['users','visitas'],'readwrite');for(const [st,op,v] of ops){const s=t.objectStore(st);op==='put'?s.put(v):op==='del'?s.delete(v):s.clear()}t.oncomplete=()=>ok();t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)})}
+};
+async function aplicar(ops){
+  await DB.tx(ops);
+  for(const [st,op,v] of ops){const m=st==='users'?S.users:S.visitas;if(op==='put')m.set(v.id,v);else if(op==='del')m.delete(v);else m.clear()}
+  render();
+}
+
+/* ---------- reglas de negocio ---------- */
+async function entrar(u){
+  const cur=S.users.get(u.id);
+  if(!cur)throw new Error('El usuario ya no existe.');
+  if(cur.dentro)throw new Error(cur.nombre+' ya está dentro desde las '+hora(cur.ultimaEntrada)+' y no puede entrar dos veces.');
+  const now=Date.now();
+  const v={id:uid(),ciclaId:cur.id,nombre:cur.nombre,cedula:cur.cedula,empresa:cur.empresa||'',serial:cur.serial||'',entrada:now,salida:null};
+  await aplicar([['visitas','put',v],['users','put',{...cur,dentro:true,visitaId:v.id,ultimaEntrada:now}]]);
+  return v;
+}
+async function salir(u){
+  const cur=S.users.get(u.id);
+  if(!cur)throw new Error('El usuario ya no existe.');
+  if(!cur.dentro)throw new Error(cur.nombre+' no está dentro. No se puede registrar una salida sin entrada.');
+  const now=Date.now();const v=S.visitas.get(cur.visitaId);
+  const ops=[['users','put',{...cur,dentro:false,visitaId:null,ultimaSalida:now}]];
+  if(v)ops.unshift(['visitas','put',{...v,salida:now}]);
+  await aplicar(ops);
+  return v?now-v.entrada:null;
+}
+
+/* ---------- portería ---------- */
+function card(u,{acc=null,tap=true}={}){
+  const ph=u.foto?el('img',{class:'ph',src:u.foto,alt:'Cicla de '+u.nombre,loading:'lazy'}):el('div',{class:'ph',text:'Sin foto'});
+  const meta=['CC '+u.cedula,u.empresa,u.serial?'Serial '+u.serial:''].filter(Boolean).join(' · ');
+  let st;
+  if(u.dentro){const t=Date.now()-u.ultimaEntrada;st=el('div',{class:'st '+(t>LATE?'late':'in'),text:'Dentro desde '+(t>D?fh(u.ultimaEntrada):hora(u.ultimaEntrada))+' · '+dur(t)})}
+  else st=el('div',{class:'st out',text:u.ultimaSalida?'Fuera · salió '+fh(u.ultimaSalida):'Fuera'});
+  const c=el('div',{class:'bike'+(tap?' tap':'')},[ph,el('div',{},[el('h3',{text:u.nombre}),el('div',{class:'meta',text:meta}),st]),acc?el('div',{class:'act'},acc):el('span')]);
+  if(tap)c.addEventListener('click',e=>{if(!e.target.closest('button'))verUser(u.id)});
+  return c;
+}
+function who(){
+  const w=$('#who');w.replaceChildren();
+  if(S.last){w.append(S.last);return}
+  const val=cc($('#ced').value);if(!val)return;
+  const u=byCed(val);
+  if(u){w.append(card(u,{acc:u.dentro?null:[el('button',{class:'ghost',text:'Cambiar cicla',onclick:()=>abrir(u)})]}));return}
+  const sug=[...S.users.values()].filter(x=>cc(x.cedula).startsWith(val)).slice(0,5);
+  if(sug.length){w.append(el('div',{class:'sug'},sug.map(x=>el('button',{text:x.cedula+' · '+x.nombre.split(' ')[0],onclick:()=>{$('#ced').value=x.cedula;who();$('#ced').focus()}}))));return}
+  if(val.length>=5)w.append(el('div',{class:'msg bad'},[el('span',{text:'No hay ningún usuario con la cédula '+val+'.'}),el('button',{class:'yel',text:'+ Crear usuario',onclick:()=>abrir(null,val)})]));
+}
+function aviso(ok,txt,btn){S.last=el('div',{class:'msg '+(ok?'ok':'bad')},[el('span',{text:txt}),btn||null]);who();clearTimeout(aviso.h);aviso.h=setTimeout(()=>{S.last=null;who()},ok?4000:8000)}
+async function accion(tipo){
+  if(S.busy)return;
+  const val=cc($('#ced').value);
+  if(!val){aviso(false,'Escribe la cédula primero.');$('#ced').focus();return}
+  const u=byCed(val);
+  if(!u){aviso(false,'No hay ningún usuario con la cédula '+val+'. Créalo primero.',el('button',{class:'yel',text:'+ Crear usuario',onclick:()=>abrir(null,val)}));return}
+  if(tipo==='e'&&u.dentro){aviso(false,u.nombre+' ya está dentro desde las '+hora(u.ultimaEntrada)+' y no puede entrar dos veces.',el('button',{class:'pri',text:'Registrar su salida',onclick:()=>accion('s')}));return}
+  if(tipo==='s'&&!u.dentro){aviso(false,u.nombre+' no está dentro. No se puede registrar la salida sin una entrada.',el('button',{class:'yel',text:'Registrar su entrada',onclick:()=>accion('e')}));return}
+  S.busy=true;$('#bEnt').disabled=$('#bSal').disabled=true;
+  try{
+    if(tipo==='e'){await entrar(u);aviso(true,'✓ Entrada · '+u.nombre+' · '+hora(Date.now()))}
+    else{const d=await salir(u);aviso(true,'✓ Salida · '+u.nombre+(d!=null?' · estuvo '+dur(d):''))}
+    $('#ced').value='';
+  }catch(e){aviso(false,e.message||'No se pudo guardar.')}
+  finally{S.busy=false;$('#bEnt').disabled=$('#bSal').disabled=false;$('#ced').focus();who()}
+}
+$('#bEnt').addEventListener('click',()=>accion('e'));
+$('#bSal').addEventListener('click',()=>accion('s'));
+$('#ced').addEventListener('input',e=>{const v=cc(e.target.value);if(v!==e.target.value)e.target.value=v;S.last=null;who()});
+$('#ced').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const u=byCed($('#ced').value);accion(u&&u.dentro?'s':'e')}});
+
+/* ---------- render ---------- */
+function render(){
+  const all=[...S.users.values()];
+  const dentro=all.filter(u=>u.dentro).sort((a,b)=>a.ultimaEntrada-b.ultimaEntrada);
+  const h0=dia0(Date.now());const vis=[...S.visitas.values()];
+  $('#kDentro').textContent=dentro.length;
+  $('#kEnt').textContent=vis.filter(v=>v.entrada>=h0).length;
+  $('#kSal').textContent=vis.filter(v=>v.salida&&v.salida>=h0).length;
+  who();
+
+  const ev=[];vis.forEach(v=>{if(v.entrada>=h0)ev.push({t:v.entrada,k:'e',v});if(v.salida&&v.salida>=h0)ev.push({t:v.salida,k:'s',v})});
+  ev.sort((a,b)=>b.t-a.t);
+  const mv=$('#movs');mv.replaceChildren();
+  if(!ev.length)mv.append(el('div',{class:'empty',text:all.length?'Aún no hay movimientos hoy.':'Empieza creando los usuarios en la pestaña «Usuarios».'}));
+  ev.slice(0,40).forEach(x=>mv.append(el('div',{class:'mov'},[el('span',{class:'tag '+x.k,text:x.k==='e'?'Entrada':'Salida'}),el('span',{text:x.v.nombre+' · CC '+x.v.cedula}),el('span',{class:'t',text:hora(x.t)})])));
+
+  const dl_=$('#dentroList');dl_.replaceChildren();
+  if(!dentro.length)dl_.append(el('div',{class:'empty',text:'No hay ciclas dentro en este momento.'}));
+  dentro.forEach(u=>dl_.append(card(u,{acc:[el('button',{class:'pri',text:'Salida',onclick:async()=>{try{const d=await salir(u);toast('Salida · '+u.nombre+(d!=null?' · '+dur(d):''))}catch(e){toast(e.message)}}})]})));
+
+  const q2=norm(S.q2);const ul=$('#userList');ul.replaceChildren();
+  const lst=all.filter(u=>!q2||[u.nombre,u.cedula,u.serial,u.empresa].some(x=>norm(x).includes(q2))).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+  $('#nUsers').textContent=all.length?all.length+(all.length===1?' usuario registrado':' usuarios registrados')+'. Toca uno para ver sus datos.':'';
+  if(!all.length)ul.append(el('div',{class:'empty',text:'Todavía no hay usuarios. Crea el primero con el botón de arriba.'}));
+  else if(!lst.length)ul.append(el('div',{class:'empty',text:'Ningún usuario coincide con la búsqueda.'}));
+  lst.forEach(u=>ul.append(card(u,{acc:[el('button',{class:'ghost',text:'Editar',onclick:()=>abrir(u)})]})));
+
+  $('#empresas').replaceChildren(...[...new Set(all.map(u=>u.empresa).filter(Boolean))].sort().map(e=>el('option',{value:e})));
+  $('#dStats').textContent='Ahora hay '+all.length+' usuarios y '+vis.length+' movimientos guardados.'+(localStorage.getItem('ultimoRespaldo')?' Última copia: '+fh(+localStorage.getItem('ultimoRespaldo')):' Aún no has sacado ninguna copia.');
+  if($('#mDet').classList.contains('on')&&S.det)verUser(S.det);
+  reporte();
+}
+
+/* ---------- detalle de usuario ---------- */
+function verUser(id){
+  const u=S.users.get(id);if(!u){cerrarDet();return}
+  S.det=id;$('#dTit').textContent=u.nombre;
+  $('#dPh').replaceChildren(u.foto?el('img',{src:u.foto,alt:'Cicla de '+u.nombre,style:'width:100%;height:100%;object-fit:cover'}):'Sin foto');
+  const n=[...S.visitas.values()].filter(v=>v.ciclaId===id);
+  const pares=[['Cédula',u.cedula],['Empresa',u.empresa||'—'],['Serial',u.serial||'—'],['Estado',u.dentro?'Dentro desde '+fh(u.ultimaEntrada):'Fuera'],['Visitas',String(n.length)],['Registrado',u.creado?fecha(u.creado):'—']];
+  $('#dDl').replaceChildren(...pares.flatMap(([a,b])=>[el('dt',{text:a}),el('dd',{text:b})]));
+  const h=$('#dHist');h.replaceChildren();
+  n.sort((a,b)=>b.entrada-a.entrada).slice(0,15).forEach(v=>h.append(el('div',{class:'mov'},[el('span',{class:'tag e',text:fecha(v.entrada)}),el('span',{text:hora(v.entrada)+' → '+(v.salida?hora(v.salida):'dentro')+(v.serial&&ser(v.serial)!==ser(u.serial)?' · cicla '+v.serial:'')}),el('span',{class:'t',text:v.salida?dur(v.salida-v.entrada):''})])));
+  if(!n.length)h.append(el('p',{class:'hint',text:'Sin movimientos todavía.'}));
+  $('#mDet').classList.add('on');
+}
+function cerrarDet(){$('#mDet').classList.remove('on');S.det=null}
+$('#dClose').addEventListener('click',cerrarDet);
+$('#dEdit').addEventListener('click',()=>{const u=S.users.get(S.det);cerrarDet();if(u)abrir(u)});
+$('#mDet').addEventListener('click',e=>{if(e.target.id==='mDet')cerrarDet()});
+
+/* ---------- reportes ---------- */
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function periodo(){
+  const r=S.ref??dia0(Date.now());const d=new Date(r);
+  if(S.tipo==='sem'){const s=addDays(r,-((d.getDay()+6)%7));return [s,addDays(s,7)]}
+  if(S.tipo==='qui'){const y=d.getFullYear(),m=d.getMonth();return d.getDate()<=15?[new Date(y,m,1).getTime(),new Date(y,m,16).getTime()]:[new Date(y,m,16).getTime(),new Date(y,m+1,1).getTime()]}
+  if(S.tipo==='mes')return [new Date(d.getFullYear(),d.getMonth(),1).getTime(),new Date(d.getFullYear(),d.getMonth()+1,1).getTime()];
+  return [r,addDays(r,1)];
+}
+function etiqueta([s,e]){
+  const a=new Date(s),b=new Date(e-1);
+  if(S.tipo==='dia')return a.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  if(S.tipo==='sem')return 'semana del '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+MES[a.getMonth()].slice(0,3):'')+' al '+b.getDate()+' '+MES[b.getMonth()].slice(0,3)+' '+b.getFullYear();
+  if(S.tipo==='qui')return (a.getDate()===1?'1ª':'2ª')+' quincena de '+MES[a.getMonth()]+' '+a.getFullYear()+' ('+a.getDate()+'–'+b.getDate()+')';
+  return MES[a.getMonth()]+' '+a.getFullYear();
+}
+function filas(){const [s,e]=periodo();return [...S.visitas.values()].filter(v=>v.entrada>=s&&v.entrada<e).sort((a,b)=>a.entrada-b.entrada)}
+function reporte(){
+  const p=periodo(),f=filas();
+  $('#pLbl').textContent=etiqueta(p);$('#pRef').value=ymd(S.ref??dia0(Date.now()));
+  $('#pNext').disabled=p[1]>Date.now();
+  $('#rEnt').textContent=f.length;
+  $('#rDist').textContent=new Set(f.map(v=>cc(v.cedula))).size;
+  const cerr=f.filter(v=>v.salida);
+  $('#rProm').textContent=cerr.length?dur(cerr.reduce((a,v)=>a+(v.salida-v.entrada),0)/cerr.length):'–';
+  $('#rAun').textContent=f.filter(v=>!v.salida).length;
+  let vals,lbls,tit;
+  if(S.tipo==='dia'){vals=Array(24).fill(0);f.forEach(v=>vals[new Date(v.entrada).getHours()]++);lbls=vals.map((_,i)=>i%3?'':i+'h');tit='Entradas por hora'}
+  else{const n=Math.round((p[1]-p[0])/D);vals=Array(n).fill(0);f.forEach(v=>{const i=Math.round((dia0(v.entrada)-p[0])/D);if(i>=0&&i<n)vals[i]++});
+    const step=n>16?3:1;lbls=vals.map((_,i)=>{const d=new Date(addDays(p[0],i));return S.tipo==='sem'?['lu','ma','mi','ju','vi','sá','do'][i]+' '+d.getDate():(i%step?'':String(d.getDate()))});tit='Entradas por día'}
+  $('#cTit').textContent=tit;
+  const mx=Math.max(1,...vals);const g='repeat('+vals.length+',minmax(0,1fr))';
+  const cols=$('#rCols');cols.style.gridTemplateColumns=g;cols.replaceChildren(...vals.map((n,i)=>el('i',{class:n&&n===mx?'mx':'',style:'height:'+(n/mx*100)+'%',title:(lbls[i]||i)+': '+n})));
+  const cl=$('#rColsL');cl.style.gridTemplateColumns=g;cl.replaceChildren(...lbls.map(t=>el('span',{text:t})));
+  const by={};f.forEach(v=>{const k=v.empresa||'Sin empresa';by[k]=(by[k]||0)+1});
+  const arr=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,10);const m2=Math.max(1,...arr.map(a=>a[1]));
+  const re=$('#rEmp');re.replaceChildren();
+  if(!arr.length)re.append(el('p',{class:'hint',text:'Sin entradas en este periodo.'}));
+  arr.forEach(([k,n])=>re.append(el('div',{class:'row'},[el('span',{class:'lb',text:k,title:k}),el('div',{class:'tr'},[el('i',{style:'width:'+(n/m2*100)+'%'})]),el('span',{class:'n',text:n})])));
+  const tb=$('#rTabla');tb.replaceChildren();
+  if(!f.length)tb.append(el('tr',{},[el('td',{colspan:'7',text:'No hay movimientos en este periodo.'})]));
+  f.slice().reverse().slice(0,300).forEach(v=>tb.append(el('tr',{},[v.nombre,v.cedula,v.empresa,v.serial,fh(v.entrada),v.salida?fh(v.salida):'Dentro',v.salida?dur(v.salida-v.entrada):''].map((x,i)=>el('td',{text:x||'','data-l':COLS[i]})))));
+}
+const COLS=['Nombre','Cédula','Empresa','Serial','Entrada','Salida','Tiempo'];
+const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
+const fmt=t=>t?new Date(t).toLocaleString('es-CO'):'';
+const csvDe=rows=>'﻿sep=;\r\n'+rows.map(r=>r.map(q).join(';')).join('\r\n');
+function csvReporte(){
+  const f=filas();const cerr=f.filter(v=>v.salida);
+  const rows=[['Reporte '+{dia:'diario',sem:'semanal',qui:'quincenal',mes:'mensual'}[S.tipo],etiqueta(periodo())],['Entradas',f.length],['Usuarios distintos',new Set(f.map(v=>cc(v.cedula))).size],['Permanencia promedio (min)',cerr.length?Math.round(cerr.reduce((a,v)=>a+(v.salida-v.entrada),0)/cerr.length/60000):''],['Sin salida',f.length-cerr.length],[],['Nombre','Cédula','Empresa','Serial','Entrada','Salida','Minutos dentro']];
+  f.forEach(v=>rows.push([v.nombre,v.cedula,v.empresa,v.serial,fmt(v.entrada),v.salida?fmt(v.salida):'Dentro',v.salida?Math.round((v.salida-v.entrada)/60000):'']));
+  return csvDe(rows);
+}
+
+/* ---------- archivos (app Android o navegador) ---------- */
+async function guardarArchivo(name,text,mime){
+  const C=window.Capacitor;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()){
+    const {Filesystem,Share}=C.Plugins;
+    const r=await Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});
+    await Share.share({title:name,files:[r.uri],dialogTitle:'Guardar o enviar '+name});
+    return;
+  }
+  const a=el('a',{href:URL.createObjectURL(new Blob([text],{type:mime})),download:name});
+  document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+$('#btnCsv').addEventListener('click',async()=>{
+  const nm={dia:'diario',sem:'semanal',qui:'quincenal',mes:'mensual'}[S.tipo];
+  try{await guardarArchivo('reporte-'+nm+'-'+ymd(periodo()[0])+'.csv',csvReporte(),'text/csv')}catch(e){if(!/cancel/i.test(e?.message||''))toast('No se pudo exportar el reporte')}
+});
+$('#btnUsersCsv').addEventListener('click',async()=>{
+  const rows=[['Nombre','Cédula','Empresa','Serial','Estado','Registrado']];
+  [...S.users.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).forEach(u=>rows.push([u.nombre,u.cedula,u.empresa,u.serial,u.dentro?'Dentro':'Fuera',fmt(u.creado)]));
+  try{await guardarArchivo('usuarios-'+ymd(Date.now())+'.csv',csvDe(rows),'text/csv')}catch(e){if(!/cancel/i.test(e?.message||''))toast('No se pudo exportar')}
+});
+$('#btnBackup').addEventListener('click',async()=>{
+  const data=JSON.stringify({app:'parqueadero-ciclas',version:1,fecha:Date.now(),users:[...S.users.values()],visitas:[...S.visitas.values()]});
+  try{await guardarArchivo('respaldo-parqueadero-'+ymd(Date.now())+'.json',data,'application/json');localStorage.setItem('ultimoRespaldo',Date.now());render();toast('Copia de seguridad generada')}catch(e){if(!/cancel/i.test(e?.message||''))toast('No se pudo generar la copia')}
+});
+$('#fRestore').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch{toast('Ese archivo no es una copia de seguridad válida');return}
+  if(d?.app!=='parqueadero-ciclas'||!Array.isArray(d.users)||!Array.isArray(d.visitas)){toast('Ese archivo no es una copia de seguridad de esta app');return}
+  const ok=await confirmar('¿Restaurar la copia?','La copia (del '+fh(d.fecha)+') tiene '+d.users.length+' usuarios y '+d.visitas.length+' movimientos. Se borrarán los '+S.users.size+' usuarios y '+S.visitas.size+' movimientos que hay ahora en este celular.','Restaurar');
+  if(!ok)return;
+  try{await aplicar([['users','clear'],['visitas','clear'],...d.users.filter(u=>u&&u.id).map(u=>['users','put',u]),...d.visitas.filter(v=>v&&v.id).map(v=>['visitas','put',v])]);toast('Datos restaurados')}catch{toast('No se pudo restaurar la copia')}
+});
+
+$('#tipos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tipo=b.dataset.r;document.querySelectorAll('#tipos button').forEach(x=>x.setAttribute('aria-pressed',x===b));reporte()});
+$('#pPrev').addEventListener('click',()=>{S.ref=dia0(periodo()[0]-1);reporte()});
+$('#pNext').addEventListener('click',()=>{S.ref=periodo()[1];reporte()});
+$('#pRef').addEventListener('change',e=>{if(e.target.value){S.ref=parseYmd(e.target.value);reporte()}});
+
+/* ---------- formulario de usuario ---------- */
+function abrir(u,pref){
+  cerrarDet();S.edit=u;S.foto=null;S.quitarFoto=false;
+  $('#mTit').textContent=u?'Editar usuario':'Crear usuario';
+  $('#fNombre').value=u?u.nombre:'';$('#fCedula').value=u?u.cedula:(pref||'');$('#fEmpresa').value=u?u.empresa||'':'';$('#fSerial').value=u?u.serial||'':'';
+  $('#fFoto').value='';$('#fErr').textContent='';document.querySelectorAll('#frm [aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
+  $('#fPrev').replaceChildren(u&&u.foto?el('img',{src:u.foto,alt:'',style:'width:100%;height:100%;object-fit:cover'}):'Sin foto');
+  const bloq=u&&u.dentro;
+  $('#fSerial').disabled=$('#fFoto').disabled=!!bloq;
+  $('#chkWrap').style.display=u?'none':'flex';$('#fEntrar').checked=!!pref;
+  $('#delWrap').style.display=u?'flex':'none';
+  $('#mForm').classList.add('on');
+  if(bloq)$('#fErr').textContent='Está dentro del parqueadero: para cambiar la cicla primero registra su salida.';
+  setTimeout(()=>$('#fNombre').focus(),50);
+}
+function cerrar(){$('#mForm').classList.remove('on');S.edit=null;S.foto=null}
+function comprimir(file,max,qq){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',qq))};im.onerror=()=>{URL.revokeObjectURL(u);ko()};im.src=u})}
+$('#fFoto').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{S.foto=await comprimir(f,640,.72);$('#fPrev').replaceChildren(el('img',{src:S.foto,alt:'',style:'width:100%;height:100%;object-fit:cover'}))}
+  catch{$('#fErr').textContent='No se pudo leer la foto. Prueba con otra.'}
+});
+$('#fCedula').addEventListener('input',e=>{const v=cc(e.target.value);if(v!==e.target.value)e.target.value=v});
+function invalido(id,msg){$('#fErr').textContent=msg;const i=$(id);i.setAttribute('aria-invalid','true');i.focus();return false}
+$('#frm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  document.querySelectorAll('#frm [aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
+  const nombre=titulo($('#fNombre').value),cedula=cc($('#fCedula').value),empresa=$('#fEmpresa').value.trim().replace(/\s+/g,' '),serial=$('#fSerial').value.trim().toUpperCase().replace(/\s+/g,' ');
+  if(nombre.length<5||!nombre.includes(' '))return invalido('#fNombre','Escribe el nombre completo (nombre y apellido).');
+  if(!/^\d{5,12}$/.test(cedula))return invalido('#fCedula','La cédula debe tener solo números, entre 5 y 12 dígitos.');
+  const dupC=byCed(cedula);
+  if(dupC&&(!S.edit||dupC.id!==S.edit.id))return invalido('#fCedula','Ya existe un usuario con la cédula '+cedula+': '+dupC.nombre+'. No se permiten duplicados.');
+  if(!ser(serial))return invalido('#fSerial','Escribe el serial de la cicla.');
+  const dupS=bySerial(serial);
+  if(dupS&&(!S.edit||dupS.id!==S.edit.id))return invalido('#fSerial','Ese serial ya está registrado a nombre de '+dupS.nombre+' (CC '+dupS.cedula+'). Una cicla no puede tener dos dueños.');
+  const btn=$('#fSave');btn.disabled=true;btn.textContent='Guardando…';
+  try{
+    const cur=S.edit?S.users.get(S.edit.id):null;
+    if(S.edit&&!cur)throw new Error('El usuario ya no existe.');
+    if(cur&&cur.dentro&&ser(cur.serial)!==ser(serial))throw new Error('Está dentro del parqueadero: para cambiar la cicla primero registra su salida.');
+    const base=cur?{...cur}:{id:uid(),creado:Date.now(),dentro:false,visitaId:null,foto:''};
+    Object.assign(base,{nombre,cedula,empresa,serial});
+    if(S.foto)base.foto=S.foto;
+    const ops=[['users','put',base]];
+    if(cur&&cur.dentro&&cur.visitaId){const v=S.visitas.get(cur.visitaId);if(v)ops.push(['visitas','put',{...v,nombre,cedula,empresa}])}
+    await aplicar(ops);
+    const nuevo=!cur,entra=nuevo&&$('#fEntrar').checked;cerrar();
+    if(entra){await entrar(base);$('#ced').value='';aviso(true,'✓ Usuario creado y entrada registrada · '+nombre)}
+    else{toast(nuevo?'Usuario creado':'Cambios guardados');S.last=null;who()}
+  }catch(err){$('#fErr').textContent=err.message||'No se pudo guardar.'}
+  finally{btn.disabled=false;btn.textContent='Guardar'}
+});
+$('#fCancel').addEventListener('click',cerrar);
+$('#mForm').addEventListener('click',e=>{if(e.target.id==='mForm')cerrar()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){cerrar();cerrarDet()}});
+$('#fDel').addEventListener('click',async()=>{
+  const u=S.edit&&S.users.get(S.edit.id);if(!u)return;
+  if(u.dentro){$('#fErr').textContent='No se puede eliminar: '+u.nombre+' está dentro. Primero registra su salida.';return}
+  const ok=await confirmar('¿Eliminar a '+u.nombre+'?','Se borrará el usuario y la foto de su cicla. Su historial de entradas y salidas se conserva en los reportes.','Eliminar');
+  if(!ok)return;
+  try{await aplicar([['users','del',u.id]]);cerrar();toast('Usuario eliminado')}catch{$('#fErr').textContent='No se pudo eliminar.'}
+});
+
+/* ---------- navegación ---------- */
+function irA(t){
+  document.querySelectorAll('nav button').forEach(x=>x.toggleAttribute('aria-current',x.dataset.t===t));
+  document.querySelector('nav button[data-t="'+t+'"]').setAttribute('aria-current','page');
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>irA(b.dataset.t)));
+$('#q2').addEventListener('input',e=>{S.q2=e.target.value;render()});
+$('#btnNuevo').addEventListener('click',()=>abrir(null));
+/* botón atrás de Android: cierra ventanas o vuelve a Portería */
+if(window.Capacitor?.Plugins?.App)window.Capacitor.Plugins.App.addListener('backButton',()=>{const m=document.querySelector('.modal.on');if(m){if(m.id==='mConf')$('#cfNo').click();else{cerrar();cerrarDet()}}else if(!$('#porteria').classList.contains('on'))irA('porteria');else window.Capacitor.Plugins.App.exitApp()});
+
+$('#hoy').textContent=new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
+setInterval(()=>{if(!document.querySelector('.modal.on')&&document.activeElement?.tagName!=='INPUT')render()},60000);
+
+(async()=>{
+  try{
+    await DB.open();
+    const [us,vs]=await Promise.all([DB.all('users'),DB.all('visitas')]);
+    us.forEach(u=>S.users.set(u.id,u));vs.forEach(v=>S.visitas.set(v.id,v));
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+  }catch(e){document.body.prepend(el('div',{class:'msg bad',style:'margin:12px',text:'No se pudo abrir el almacenamiento del celular. Los datos no se guardarán.'}))}
+  render();
+  if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.Capacitor?.isNativePlatform?.())navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>

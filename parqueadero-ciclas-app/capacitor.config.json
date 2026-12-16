@@ -1,0 +1,6 @@
+{
+  "appId": "com.parqueadero.ciclas",
+  "appName": "Parqueadero de ciclas",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
